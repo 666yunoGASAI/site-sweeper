@@ -1,0 +1,7 @@
+{
+  "sites": ["https://bracket-lord.vercel.app/"],
+  "options": {
+    "maxPages": 40,
+    "checkExternal": true
+  }
+}

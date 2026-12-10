@@ -1,0 +1,38 @@
+{
+  "name": "site-sweeper",
+  "version": "1.0.0",
+  "description": "Site Sweeper: crawls a website in a real browser and reports broken links, console errors, failed requests, accessibility issues, slow pages and missing basics, with a diff against the last sweep.",
+  "type": "module",
+  "bin": {
+    "site-sweeper": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "sweep": "tsx src/cli.ts",
+    "fixture": "tsx tests/fixture/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:sweep": "vitest run tests/integration",
+    "mutation": "stryker run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "playwright": "^1.65.2"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
+    "@types/node": "^22.20.7",
+    "fast-check": "^3.23.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
+  }
+}

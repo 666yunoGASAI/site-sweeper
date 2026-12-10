@@ -1,0 +1,125 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`report formats, exactly > HTML report 1`] = `
+"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Site Sweeper report · https://site.example/</title>
+<style>
+  :root { --ink:#16181d; --soft:#555c66; --line:#dfe2e6; --paper:#fbfaf7; --critical:#b3261e; --serious:#b4530a; --moderate:#7a5d00; --minor:#4b5563; --ok:#1f6f43; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+  header { padding: 1.5rem 2rem; border-bottom: 3px solid var(--ink); background: #fff; }
+  h1 { margin: 0; font-size: 1.6rem; } h2 { font-size: 1.2rem; margin: 2rem 0 .75rem; }
+  .site { color: var(--soft); margin: .25rem 0 0; word-break: break-all; }
+  main { max-width: 1100px; margin: 0 auto; padding: 1.5rem 2rem 3rem; }
+  .headline { font-size: 1.25rem; font-weight: 700; margin: 0 0 1rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; margin: 0; padding: 0; }
+  .card { list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: .75rem 1rem; }
+  .card b { display: block; font-size: 1.8rem; line-height: 1.1; }
+  .change { margin: 1rem 0 0; padding: .75rem 1rem; border-radius: 10px; background: #eef3f8; }
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin: .5rem 0 1rem; }
+  .filters fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: .75rem; flex-wrap: wrap; }
+  .filters legend { font-weight: 700; margin-right: .5rem; float: left; }
+  label { white-space: nowrap; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  th, td { text-align: left; vertical-align: top; padding: .6rem .75rem; border-bottom: 1px solid var(--line); }
+  th { font-size: .85rem; color: var(--soft); background: #f3f4f6; }
+  td a { color: var(--ink); word-break: break-all; }
+  .sev { display: inline-block; padding: .05rem .5rem; border-radius: 6px; font-size: .8rem; font-weight: 700; color: #fff; }
+  .sev-critical { background: var(--critical); } .sev-serious { background: var(--serious); } .sev-moderate { background: var(--moderate); } .sev-minor { background: var(--minor); }
+  .new { font-size: .75rem; font-weight: 700; color: var(--critical); }
+  .ok { color: var(--ok); font-weight: 700; }
+  .fixed { padding-left: 1.2rem; }
+  .empty { padding: 1rem; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+  footer { color: var(--soft); font-size: .85rem; text-align: center; padding: 1.5rem; }
+  :focus-visible { outline: 3px solid #1d4ed8; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🧹 Site Sweeper report</h1>
+  <p class="site">https://site.example/ · swept Thu, 10 Dec 2026 00:01:00 GMT</p>
+</header>
+<main>
+  <p class="headline" data-testid="headline">2 issues on 2 pages (1 critical, 1 moderate), 5 pages swept.</p>
+  <ul class="cards" aria-label="Summary">
+    <li class="card"><b>5</b>pages swept</li>
+    <li class="card"><b>1</b>clean pages</li>
+    <li class="card"><b>0</b>links checked</li>
+    <li class="card"><b>1</b>critical</li>
+    <li class="card"><b>0</b>serious</li>
+    <li class="card"><b>1</b>moderate</li>
+    <li class="card"><b>0</b>minor</li>
+  </ul>
+  <p class="change" data-testid="change">Since the last sweep: <strong>1 new</strong>, <strong>1 fixed</strong>, 1 unchanged.</p>
+
+  <section aria-labelledby="issues-title">
+    <h2 id="issues-title">Issues</h2>
+    <div class="filters">
+      <fieldset><legend>Severity</legend><label><input type="checkbox" name="severity" value="critical" checked> critical (1)</label><label><input type="checkbox" name="severity" value="serious" checked> serious (0)</label><label><input type="checkbox" name="severity" value="moderate" checked> moderate (1)</label><label><input type="checkbox" name="severity" value="minor" checked> minor (0)</label></fieldset>
+      <label>Category <select name="category"><option value="">All</option><option value="links">links (1)</option><option value="errors">errors (0)</option><option value="accessibility">accessibility (0)</option><option value="performance">performance (1)</option><option value="basics">basics (0)</option></select></label>
+      <label>Search <input type="search" name="q"></label>
+      <p role="status" aria-live="polite" data-testid="shown"></p>
+    </div>
+    <table id="issues">
+      <caption class="sr-only" style="position:absolute;left:-9999px">Issues found</caption>
+      <thead><tr><th scope="col">Severity</th><th scope="col">Page</th><th scope="col">Problem</th></tr></thead>
+      <tbody>
+<tr data-severity="critical" data-category="links">
+  <td><span class="sev sev-critical">critical</span></td>
+  <td><a href="https://site.example/">/</a></td>
+  <td><strong>Broken link</strong><br>Link to /shop answers with a server error (500).</td>
+</tr>
+<tr data-severity="moderate" data-category="performance">
+  <td><span class="sev sev-moderate">moderate</span> <span class="new">new</span></td>
+  <td><a href="https://site.example/slow">/slow</a></td>
+  <td><strong>Slow page</strong><br>Took 3.5 s to load (limit 3.0 s).</td>
+</tr>
+      </tbody>
+    </table>
+  </section>
+  <section aria-labelledby="fixed-title"><h2 id="fixed-title">Fixed since the last sweep</h2><ul class="fixed"><li><span class="sev sev-critical">critical</span> /old: Broken link: Link to /shop answers with a server error (500).</li></ul></section>
+  <section aria-labelledby="pages-title">
+    <h2 id="pages-title">Pages</h2>
+    <table>
+      <thead><tr><th scope="col">Page</th><th scope="col">Status</th><th scope="col">Load</th><th scope="col">Size</th><th scope="col">Issues</th></tr></thead>
+      <tbody>
+<tr><td><a href="https://site.example/">/</a></td><td>200</td><td>0.8 s</td><td>20 KB</td><td>1</td></tr>
+<tr><td><a href="https://site.example/slow">/slow</a></td><td>200</td><td>3.5 s</td><td>4 KB</td><td>1</td></tr>
+<tr><td><a href="https://site.example/about">/about</a></td><td>200</td><td>0.3 s</td><td>2 KB</td><td><span class="ok">clean</span></td></tr>
+<tr><td><a href="https://site.example/shop">/shop</a></td><td>500</td><td>0.5 s</td><td>1 KB</td><td><span class="ok">clean</span></td></tr>
+<tr><td><a href="https://site.example/gone">/gone</a></td><td>failed</td><td>0.5 s</td><td>1 KB</td><td><span class="ok">clean</span></td></tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+<footer>Generated by Site Sweeper · built by Akinon</footer>
+<script>
+(function () {
+  var table = document.getElementById('issues');
+  if (!table) return;
+  var rows = Array.prototype.slice.call(table.tBodies[0].rows);
+  var shown = document.querySelector('[data-testid="shown"]');
+  function apply() {
+    var sev = Array.prototype.slice.call(document.querySelectorAll('input[name="severity"]:checked')).map(function (i) { return i.value; });
+    var cat = document.querySelector('select[name="category"]').value;
+    var q = document.querySelector('input[name="q"]').value.toLowerCase();
+    var n = 0;
+    rows.forEach(function (r) {
+      var ok = sev.indexOf(r.dataset.severity) !== -1 && (!cat || r.dataset.category === cat) && (!q || r.textContent.toLowerCase().indexOf(q) !== -1);
+      r.hidden = !ok;
+      if (ok) n++;
+    });
+    shown.textContent = 'Showing ' + n + ' of ' + rows.length + ' issues';
+  }
+  document.querySelectorAll('.filters input, .filters select').forEach(function (el) { el.addEventListener('input', apply); el.addEventListener('change', apply); });
+  apply();
+})();
+</script>
+</body>
+</html>
+"
+`;

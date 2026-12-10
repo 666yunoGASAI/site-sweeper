@@ -1,0 +1,7 @@
+node_modules/
+dist/
+sweep-report/
+reports/
+.stryker-tmp/
+*.log
+.DS_Store

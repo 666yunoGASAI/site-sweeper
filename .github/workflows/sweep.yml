@@ -1,0 +1,42 @@
+name: Weekly sweep
+
+# Sweeps every site in sweeper.config.json every Monday morning (Philippine time),
+# compares with last week's sweep, and puts the summary on the run page.
+on:
+  schedule:
+    - cron: '13 1 * * 1' # Mondays 01:13 UTC = 9:13 AM in Manila
+  workflow_dispatch:
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Bring back last week's results (for "new" and "fixed")
+        uses: actions/cache/restore@v4
+        with:
+          path: sweep-report
+          key: sweep-${{ github.run_id }}
+          restore-keys: sweep-
+      - name: Sweep
+        id: sweep
+        run: npm run sweep -- --config sweeper.config.json --out sweep-report --fail-on critical
+      - name: Keep this week's results for next time
+        if: ${{ !cancelled() }}
+        uses: actions/cache/save@v4
+        with:
+          path: sweep-report
+          key: sweep-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-report
+          path: sweep-report/
+          retention-days: 30
