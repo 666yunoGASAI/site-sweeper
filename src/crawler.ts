@@ -2,7 +2,7 @@
  * The crawl: opens each page in real Chromium, records what happened, follows same-site links.
  */
 import AxeBuilder from '@axe-core/playwright';
-import { chromium, type Browser, type BrowserContext } from 'playwright';
+import type { Browser, BrowserContext } from 'playwright-core';
 import { checkLinks, checkPage, sortIssues } from './checks.js';
 import { isAllowed, parseRobots, USER_AGENT_TOKEN, type Robots } from './robots.js';
 import type { A11yViolation, FailedRequest, LinkResult, PageResult, Severity, Skipped, SweepOptions, SweepResult } from './types.js';
@@ -70,22 +70,31 @@ export async function visit(context: BrowserContext, url: string, options: Sweep
 }
 
 /** Checks links that weren't opened as pages: files, and (optionally) other sites. */
-async function checkLink(context: BrowserContext, url: string, timeout: number): Promise<{ status: number | null; error?: string }> {
+async function checkLink(context: BrowserContext, url: string, timeout: number): Promise<{ status: number | null; error?: string; finalUrl?: string }> {
   try {
     let res = await context.request.head(url, { timeout, maxRedirects: 5 });
     if (res.status() === 405 || res.status() === 403 || res.status() === 501) res = await context.request.get(url, { timeout, maxRedirects: 5 });
-    return { status: res.status() };
+    return { status: res.status(), ...(res.url() !== url ? { finalUrl: res.url() } : {}) };
   } catch (error) {
     return { status: null, error: (error as Error).message.split('\n')[0].replace(/^apiRequestContext\.\w+: /, '') };
   }
 }
 
-export async function sweep(options: SweepOptions, browser?: Browser): Promise<SweepResult> {
+export interface SweepHooks {
+  /** Route all browser traffic through this proxy (the web version's guard). */
+  proxy?: string;
+  /** Called as each page finishes: done so far, and how many are planned at this point. */
+  onPage?: (page: PageResult, done: number, planned: number) => void;
+}
+
+export async function sweep(options: SweepOptions, browser?: Browser, hooks: SweepHooks = {}): Promise<SweepResult> {
   const startedAt = new Date().toISOString();
+  const started = Date.now();
+  const outOfTime = () => options.deadlineMs !== undefined && Date.now() - started >= options.deadlineMs;
   const root = normalise(options.url, options.url, options)!;
   const ownBrowser = !browser;
-  const b = browser ?? (await chromium.launch());
-  const context = await b.newContext({ userAgent: USER_AGENT, ignoreHTTPSErrors: false });
+  const b = browser ?? (await (await import('playwright')).chromium.launch());
+  const context = await b.newContext({ userAgent: USER_AGENT, ignoreHTTPSErrors: false, ...(hooks.proxy ? { proxy: { server: hooks.proxy } } : {}) });
   try {
     const robots = options.respectRobots ? await loadRobots(context, root) : { rules: [] };
     const pages: PageResult[] = [];
@@ -116,9 +125,16 @@ export async function sweep(options: SweepOptions, browser?: Browser): Promise<S
       queue.push({ url: link, depth: depth + 1 });
     };
 
+    let busy = 0;
     async function worker() {
       for (let job = queue.shift(); job; job = queue.shift()) {
+        if (job.depth > 0 && outOfTime()) {
+          skipped.push({ url: job.url, reason: 'time-limit' });
+          continue;
+        }
+        busy += 1;
         const result = await visit(context, job.url, options);
+        busy -= 1;
         // A redirect to a page we've already seen isn't a second page.
         const landed = normalise(result.finalUrl, result.finalUrl, options) ?? result.finalUrl;
         if (landed !== job.url && finalUrls.has(landed)) {
@@ -129,6 +145,7 @@ export async function sweep(options: SweepOptions, browser?: Browser): Promise<S
         finalUrls.add(landed);
         crawled.set(job.url, result);
         pages.push(result);
+        hooks.onPage?.(result, pages.length, pages.length + queue.length + busy);
         if (!result.error && result.status !== null && result.status < 400 && sameSite(result.finalUrl, root)) {
           for (const link of result.links) consider(link, result, job.depth);
         }
@@ -149,6 +166,10 @@ export async function sweep(options: SweepOptions, browser?: Browser): Promise<S
       if (seen) {
         links.push({ url, status: seen.error ? null : seen.status, error: seen.error, foundOn: [...on] });
       } else if (sameSite(url, root) ? !isPage(url) : options.checkExternal) {
+        if (outOfTime()) {
+          skipped.push({ url, reason: 'time-limit' });
+          continue;
+        }
         links.push({ url, ...(await checkLink(context, url, options.timeoutMs)), foundOn: [...on] });
       } else if (!sameSite(url, root)) {
         skipped.push({ url, reason: 'external' });

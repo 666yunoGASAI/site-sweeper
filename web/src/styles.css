@@ -1,0 +1,650 @@
+/*
+ * Site Sweeper on the web.
+ * Caution-sign yellow is the one loud thing: only the Sweep button and the moving progress stripe use it.
+ * Severity colours match the downloadable HTML report, so the two read as one product.
+ */
+:root {
+  --ink: #16181d;
+  --soft: #4f5661;
+  --page: #eceef1;
+  --surface: #ffffff;
+  --line: #d3d8de;
+  --caution: #f5c518;
+  --caution-deep: #e0ad00;
+  --critical: #b3261e;
+  --serious: #b4530a;
+  --moderate: #7a5d00;
+  --minor: #4b5563;
+  --ok: #1f6f43;
+  --focus: #1d4ed8;
+  --wide: 980px;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--page);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 'Archivo Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-stretch: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- Top bar ---- */
+
+.bar {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 1.25rem 1.5rem 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-size: 0.95rem;
+}
+
+.wordmark {
+  font-weight: 800;
+  font-stretch: 125%;
+  font-size: 1.05rem;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+main {
+  max-width: var(--wide);
+  margin: 0 auto;
+  padding: 0 1.5rem 3rem;
+}
+
+/* ---- Hero and form ---- */
+
+.hero {
+  padding: clamp(2.5rem, 8vw, 5rem) 0 2.5rem;
+}
+
+h1 {
+  margin: 0;
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 7vw, 4.4rem);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: -0.015em;
+}
+
+.lede {
+  max-width: 58ch;
+  margin: 1.25rem 0 2rem;
+  font-size: 1.15rem;
+  color: var(--soft);
+}
+
+.sweep-form label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.field {
+  display: flex;
+  max-width: 44rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.field:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0.95rem 1rem;
+  font: inherit;
+  font-size: 1.15rem;
+  color: inherit;
+  background: transparent;
+}
+
+.field input:focus {
+  outline: none;
+}
+
+.field input[aria-invalid='true'] {
+  background: #fdf1f0;
+}
+
+.field input:disabled {
+  color: var(--soft);
+}
+
+.field button {
+  border: 0;
+  border-left: 2px solid var(--ink);
+  padding: 0 1.6rem;
+  font: inherit;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 1.05rem;
+  color: var(--ink);
+  background: var(--caution);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.field button:hover:not(:disabled) {
+  background: var(--caution-deep);
+}
+
+.field button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -6px;
+}
+
+.field button:disabled {
+  cursor: progress;
+}
+
+.hint,
+.form-error {
+  margin: 0.6rem 0 0;
+  font-size: 0.95rem;
+}
+
+.hint {
+  color: var(--soft);
+}
+
+.form-error {
+  color: var(--critical);
+  font-weight: 600;
+  max-width: 44rem;
+}
+
+button.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+@media (max-width: 560px) {
+  .field {
+    flex-direction: column;
+  }
+  .field button {
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+    padding: 0.85rem;
+  }
+}
+
+/* ---- Progress ---- */
+
+.progress {
+  margin-top: 0.5rem;
+}
+
+.track {
+  height: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: repeating-linear-gradient(-45deg, var(--caution) 0 10px, var(--ink) 10px 20px);
+  background-size: 28.28px 28.28px;
+  transition: width 0.4s ease;
+}
+
+.track:not(.running) .fill {
+  background: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .track.running .fill {
+    animation: sweep 0.9s linear infinite;
+  }
+}
+
+@keyframes sweep {
+  to {
+    background-position: 28.28px 0;
+  }
+}
+
+.progress-status {
+  margin: 0.6rem 0 1rem;
+  font-weight: 600;
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.log li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr auto;
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.log li:first-child {
+  border-top: 0;
+}
+
+.path {
+  word-break: break-all;
+}
+
+.time,
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.code {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.code.ok {
+  color: var(--ok);
+}
+
+.code.warn {
+  color: var(--serious);
+}
+
+.code.bad {
+  color: var(--critical);
+}
+
+.failed {
+  margin: 0.5rem 0 1.5rem;
+  padding: 1rem 1.25rem;
+  border-left: 6px solid var(--critical);
+  background: var(--surface);
+  border-radius: 0 6px 6px 0;
+}
+
+.failed h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.failed p {
+  margin: 0;
+}
+
+/* ---- Results ---- */
+
+.results {
+  margin-top: 1rem;
+}
+
+.results h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--soft);
+}
+
+.results h2:focus {
+  outline: none;
+}
+
+.results h2:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.headline {
+  margin: 0.35rem 0 1rem;
+  max-width: 34ch;
+  font-size: clamp(1.5rem, 3.4vw, 2.1rem);
+  line-height: 1.15;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.spread {
+  display: flex;
+  gap: 3px;
+  height: 12px;
+  margin-bottom: 1.5rem;
+  max-width: 44rem;
+}
+
+.seg {
+  border-radius: 2px;
+}
+
+.spread.clear {
+  background: var(--ok);
+  border-radius: 2px;
+}
+
+.sev-critical {
+  --sev: var(--critical);
+}
+.sev-serious {
+  --sev: var(--serious);
+}
+.sev-moderate {
+  --sev: var(--moderate);
+}
+.sev-minor {
+  --sev: var(--minor);
+}
+
+.seg,
+.tag {
+  background: var(--sev);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.filters fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.filters legend {
+  float: left;
+  margin-right: 0.25rem;
+  padding-top: 0.35rem;
+  font-weight: 700;
+}
+
+.toggle {
+  border: 2px solid var(--sev);
+  border-radius: 999px;
+  padding: 0.25rem 0.8rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--sev);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.toggle[aria-pressed='true'] {
+  color: #fff;
+  background: var(--sev);
+}
+
+.toggle:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.toggle .count {
+  font-weight: 800;
+}
+
+.filters select {
+  font: inherit;
+  padding: 0.3rem 0.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  color: inherit;
+}
+
+.filters label {
+  font-weight: 700;
+}
+
+.shown {
+  margin: 0;
+  color: var(--soft);
+  font-size: 0.95rem;
+}
+
+.page-issues {
+  margin-bottom: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.page-issues h3 {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  font-size: 1.05rem;
+  border-bottom: 1px solid var(--line);
+  word-break: break-all;
+}
+
+.page-issues ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.issue {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.issue:first-child {
+  border-top: 0;
+}
+
+.tag {
+  align-self: start;
+  justify-self: start;
+  padding: 0.05rem 0.5rem;
+  border-radius: 4px;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.what {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.why {
+  margin: 0.2rem 0 0;
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+
+.empty {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+h3.sub {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.15rem;
+  font-stretch: 112%;
+  font-weight: 800;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.55rem 0.9rem;
+  text-align: left;
+  vertical-align: top;
+  border-top: 1px solid var(--line);
+}
+
+thead th {
+  border-top: 0;
+  font-size: 0.88rem;
+  color: var(--soft);
+}
+
+th.num {
+  text-align: right;
+}
+
+.clean {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.skipped {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.skipped > li {
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.skipped summary {
+  cursor: pointer;
+}
+
+.skipped ul {
+  margin: 0.5rem 0 0;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 2.25rem;
+}
+
+.actions button:not(.link) {
+  padding: 0.7rem 1.2rem;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.actions button.primary {
+  color: #fff;
+  background: var(--ink);
+}
+
+/* ---- What it checks ---- */
+
+.checks {
+  padding: 2.25rem 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.checks h2 {
+  margin: 0 0 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 800;
+  font-stretch: 112%;
+}
+
+.checks dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 1.25rem 2.5rem;
+  margin: 0;
+}
+
+.checks dt {
+  font-weight: 700;
+}
+
+.checks dd {
+  margin: 0.15rem 0 0;
+  color: var(--soft);
+}
+
+footer {
+  width: calc(100% - 3rem);
+  max-width: calc(var(--wide) - 3rem);
+  margin: 0 auto;
+  padding: 1.5rem 0 2.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 0.92rem;
+}
+
+footer p {
+  max-width: 72ch;
+  margin: 0 0 0.5rem;
+}

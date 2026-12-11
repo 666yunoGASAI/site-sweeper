@@ -51,13 +51,15 @@ export interface PageResult {
 export interface LinkResult {
   url: string;
   status: number | null;
+  /** Where a checked link ended up after redirects, when that's somewhere else. */
+  finalUrl?: string;
   error?: string;
   foundOn: string[];
 }
 
 export interface Skipped {
   url: string;
-  reason: 'robots' | 'page-limit' | 'depth-limit' | 'external' | 'duplicate';
+  reason: 'robots' | 'page-limit' | 'depth-limit' | 'external' | 'duplicate' | 'time-limit';
 }
 
 export interface SweepOptions {
@@ -71,6 +73,8 @@ export interface SweepOptions {
   slowMs: number;
   heavyBytes: number;
   timeoutMs: number;
+  /** Stop opening new pages after this long (the web version's time budget). No limit when unset. */
+  deadlineMs?: number;
 }
 
 export const DEFAULTS: Omit<SweepOptions, 'url'> = {
@@ -94,4 +98,6 @@ export interface SweepResult {
   links: LinkResult[];
   skipped: Skipped[];
   issues: Issue[];
+  /** Web version only: addresses the guard refused to connect to. */
+  blocked?: { target: string; reason: string }[];
 }

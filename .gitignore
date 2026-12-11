@@ -5,3 +5,7 @@ reports/
 .stryker-tmp/
 *.log
 .DS_Store
+site-dist/
+test-results/
+playwright-report/
+.vercel/

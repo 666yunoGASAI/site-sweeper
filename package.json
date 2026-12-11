@@ -1,7 +1,7 @@
 {
   "name": "site-sweeper",
   "version": "1.0.0",
-  "description": "Site Sweeper: crawls a website in a real browser and reports broken links, console errors, failed requests, accessibility issues, slow pages and missing basics, with a diff against the last sweep.",
+  "description": "Site Sweeper: crawls a website in a real browser and reports broken links, console errors, failed requests, accessibility issues, slow pages and missing basics. Runs as a CLI, a weekly GitHub Action, or a web page.",
   "type": "module",
   "bin": {
     "site-sweeper": "dist/cli.js"
@@ -17,22 +17,36 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:sweep": "vitest run tests/integration",
-    "mutation": "stryker run"
+    "mutation": "stryker run",
+    "dev": "vite",
+    "build:web": "vite build",
+    "preview": "vite preview",
+    "test:e2e": "playwright test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "playwright": "^1.65.2"
+    "@sparticuz/chromium": "^158.0.1",
+    "playwright": "^1.65.2",
+    "playwright-core": "^1.65.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@playwright/test": "^1.65.2",
     "@stryker-mutator/core": "^10.1.1",
     "@stryker-mutator/vitest-runner": "^10.1.1",
     "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
     "fast-check": "^3.23.2",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",
+    "vite": "^5.4.21",
     "vitest": "^2.1.9"
   }
 }
